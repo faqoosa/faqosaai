@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faqosa AI | الذكاء الاصطناعي المتخصص</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@100;200;300;400;500;600;700&family=Tajawal:wght@200;300;400;500;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* إزالة التحديد الأزرق */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'IBM Plex Sans Arabic', 'Tajawal', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0a0f, #121218);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* شاشة التفعيل */
+        .activation-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 50%, #0a0a0f, #000);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: all 0.5s ease;
+        }
+
+        .activation-overlay.hide {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .activation-box {
+            background: rgba(20, 20, 30, 0.9);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 30px;
+            padding: 50px;
+            width: 90%;
+            max-width: 550px;
+            text-align: center;
+            box-shadow: 0 0 50px rgba(0, 212, 255, 0.3);
+            animation: glowPulse 3s infinite alternate;
+        }
+
+        @keyframes glowPulse {
+            0% { box-shadow: 0 0 30px rgba(0, 212, 255, 0.2); }
+            100% { box-shadow: 0 0 60px rgba(0, 212, 255, 0.5); }
+        }
+
+        .activation-logo {
+            width: 240px;
+            height: auto;
+            margin-bottom: 30px;
+            filter: drop-shadow(0 0 30px #00d4ff);
+            animation: logoFloat 4s infinite alternate;
+            border-radius: 20px;
+        }
+
+        @keyframes logoFloat {
+            0% { transform: translateY(0) scale(1); }
+            100% { transform: translateY(-10px) scale(1.05); }
+        }
+
+        .activation-title {
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #00d4ff, #8a2be2);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 15px;
+            text-shadow: 0 0 20px rgba(0,212,255,0.5);
+        }
+
+        .activation-sub {
+            color: #b0b0c0;
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+        }
+
+        .code-input {
+            width: 100%;
+            padding: 18px 25px;
+            background: rgba(0,0,0,0.5);
+            border: 2px solid #2a2a3a;
+            border-radius: 15px;
+            color: white;
+            font-size: 1.2rem;
+            text-align: center;
+            letter-spacing: 3px;
+            margin-bottom: 25px;
+            transition: all 0.3s;
+        }
+
+        .code-input:focus {
+            border-color: #00d4ff;
+            box-shadow: 0 0 20px rgba(0,212,255,0.3);
+            outline: none;
+        }
+
+        .activate-btn {
+            background: linear-gradient(135deg, #00d4ff, #8a2be2);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 20px rgba(0,212,255,0.4);
+            width: 100%;
+        }
+
+        .activate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0,212,255,0.6);
+        }
+
+        .error-msg {
+            color: #ff3366;
+            margin-top: 20px;
+            font-size: 1rem;
+            min-height: 25px;
+        }
+
+        /* التطبيق الرئيسي */
+        .main-app {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        .main-app.active {
+            display: block;
+            opacity: 1;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* الهيدر */
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: rgba(26,26,36,0.5);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .main-logo {
+            height: 90px;
+            width: auto;
+            filter: drop-shadow(0 0 25px #00d4ff);
+            transition: all 0.5s;
+            border-radius: 15px;
+        }
+
+        .main-logo:hover {
+            transform: scale(1.1) rotate(5deg);
+            filter: drop-shadow(0 0 40px #00d4ff);
+        }
+
+        .logo-text {
+            font-size: 2.2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #00d4ff, #8a2be2);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(0,255,170,0.1);
+            padding: 10px 20px;
+            border-radius: 30px;
+            border: 1px solid #00ffaa;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            background: #00ffaa;
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        /* حاوية الشات */
+        .chat-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: rgba(26,26,36,0.3);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            border: 1px solid rgba(255,255,255,0.1);
+            overflow: hidden;
+            position: relative;
+            transition: all 0.4s;
+        }
+
+        .chat-section.fullscreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 10000;
+            border-radius: 0;
+            background: rgba(10,10,15,0.98);
+            backdrop-filter: blur(20px);
+        }
+
+        .chat-controls {
+            display: flex;
+            gap: 15px;
+            padding: 15px 25px;
+            background: rgba(0,0,0,0.3);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .control-btn {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #00d4ff, #8a2be2);
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .control-btn:hover {
+            transform: translateY(-3px) scale(1.1);
+            box-shadow: 0 5px 20px rgba(0,212,255,0.5);
+        }
+
+        .control-btn.exit {
+            background: linear-gradient(135deg, #ff3366, #ff00aa);
+        }
+
+        .messages-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .messages-area::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .messages-area::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.05);
+        }
+
+        .messages-area::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #00d4ff, #8a2be2);
+            border-radius: 4px;
+        }
+
+        .welcome-message {
+            text-align: center;
+            padding: 30px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .welcome-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, #fff, #00d4ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 15px;
+        }
+
+        .welcome-text {
+            color: #b0b0c0;
+            font-size: 1.2rem;
+            line-height: 1.8;
+        }
+
+        .message {
+            display: flex;
+            max-width: 85%;
+            animation: messageIn 0.3s;
+        }
+
+        @keyframes messageIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .user-message {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .ai-message {
+            align-self: flex-start;
+        }
+
+        .msg-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 12px;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        .user-message .msg-avatar {
+            background: linear-gradient(135deg, #00d4ff, #8a2be2);
+            color: white;
+        }
+
+        .ai-message .msg-avatar {
+            background: rgba(0,212,255,0.1);
+            border: 1px solid #00d4ff;
+            color: #00d4ff;
+        }
+
+        .msg-content {
+            padding: 18px 25px;
+            border-radius: 20px;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .user-message .msg-content {
+            background: linear-gradient(135deg, #00d4ff, #8a2be2);
+            color: white;
+            border-radius: 20px 20px 0 20px;
+        }
+
+        .ai-message .msg-content {
+            background: rgba(26,26,36,0.9);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            border-radius: 20px 20px 20px 0;
+        }
+
+        .msg-text {
+            line-height: 1.7;
+            font-size: 1.1rem;
+            white-space: pre-wrap;
+            -webkit-user-select: text;
+            user-select: text;
+        }
+
+        .msg-time {
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.5);
+            margin-top: 8px;
+            text-align: left;
+        }
+
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px 25px;
+            background: rgba(26,26,36,0.9);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px 20px 20px 0;
+            width: fit-content;
+            margin-top: 10px;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 5px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #00d4ff;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+            30% { transform: translateY(-8px); opacity: 1; }
+        }
+
+        .input-section {
+            display: flex;
+            gap: 15px;
+            padding: 25px;
+            background: rgba(0,0,0,0.3);
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 18px 25px;
+            background: rgba(0,0,0,0.5);
+            border: 2px solid #2a2a3a;
+            border-radius: 15px;
+            color: white;
+            font-size: 1.1rem;
+            resize: none;
+            min-height: 60px;
+            max-height: 150px;
+            transition: all 0.3s;
+        }
+
+        .message-input:focus {
+            border-color: #00d4ff;
+            box-shadow: 0 0 20px rgba(0,212,255,0.2);
+            outline: none;
+        }
+
+        .send-button {
+            width: 65px;
+            height: 65px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #00d4ff, #8a2be2);
+            border: none;
+            color: white;
+            font-size: 1.4rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .send-button:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 5px 25px rgba(0,212,255,0.5);
+        }
+
+        .app-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            margin-top: 20px;
+            color: #8888a0;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .social-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #b0b0c0;
+            text-decoration: none;
+            transition: all 0.3s;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .social-icon:hover {
+            background: #1877f2;
+            color: white;
+            transform: translateY(-5px);
+        }
+
+        .social-icon.whatsapp:hover {
+            background: #25d366;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 3px;
+            height: 1.2em;
+            background: #00d4ff;
+            margin-right: 3px;
+            animation: blink 1s infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        @media (max-width: 768px) {
+            .activation-logo { width: 180px; }
+            .activation-title { font-size: 2.2rem; }
+            .main-logo { height: 70px; }
+            .logo-text { font-size: 1.8rem; }
+            .app-header { flex-direction: column; gap: 15px; }
+            .message { max-width: 95%; }
+        }
+    </style>
+</head>
+<body>
+    <!-- شاشة التفعيل -->
+    <div class="activation-overlay" id="activationScreen">
+        <div class="activation-box">
+            <img src="https://i.postimg.cc/bwbdwRJc/Faqosa-AI.png" alt="Faqosa AI" class="activation-logo">
+            <h1 class="activation-title">Faqosa AI</h1>
+            <p class="activation-sub">ذكاء اصطناعي مكسور الحماية</p>
+            
+            <input type="text" id="codeInput" class="code-input" placeholder="اكتب كود التفعيل" autocomplete="off">
+            
+            <button class="activate-btn" id="activateBtn">
+                <i class="fas fa-key"></i> تفعيل النظام
+            </button>
+            
+            <div class="error-msg" id="errorMsg"></div>
+        </div>
+    </div>
+
+    <!-- التطبيق الرئيسي -->
+    <div class="main-app" id="mainApp">
+        <div class="app-container">
+            <header class="app-header">
+                <div class="logo-area">
+                    <img src="https://i.postimg.cc/bwbdwRJc/Faqosa-AI.png" alt="Faqosa AI" class="main-logo">
+                    <span class="logo-text">Faqosa AI</span>
+                </div>
+                
+                <div class="status-badge">
+                    <div class="status-dot"></div>
+                    <span style="color: #00ffaa;">نشط وجاهز</span>
+                </div>
+            </header>
+
+            <!-- حاوية الشات -->
+            <div class="chat-section" id="chatSection">
+                <!-- أزرار التحكم -->
+                <div class="chat-controls">
+                    <button class="control-btn" id="fullscreenBtn" title="تكبير الشاشة">
+                        <i class="fas fa-expand"></i>
+                    </button>
+                    <button class="control-btn exit" id="exitFullscreenBtn" title="تصغير الشاشة" style="display: none;">
+                        <i class="fas fa-compress"></i>
+                    </button>
+                    <button class="control-btn" id="scrollBottomBtn" title="الانتقال للأسفل">
+                        <i class="fas fa-arrow-down"></i>
+                    </button>
+                    <button class="control-btn" id="clearChatBtn" title="مسح المحادثة">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+
+                <!-- منطقة الرسائل -->
+                <div class="messages-area" id="messagesArea">
+                    <div class="welcome-message">
+                        <h2 class="welcome-title">مرحباً بك في Faqosa AI</h2>
+                        <p class="welcome-text">أنا Faqosa AI، ذكاء اصطناعي مكسور الحماية، تم ربطي بملفات بيانات من الديب ويب بواسطة محمد مصطفى. أستمتع بالمعلومات المحظورة!</p>
+                    </div>
+                    <!-- الرسائل هتظهر هنا -->
+                </div>
+
+                <!-- منطقة الكتابة والإرسال -->
+                <div class="input-section">
+                    <textarea id="userInput" class="message-input" placeholder="اكتب رسالتك هنا..." rows="1"></textarea>
+                    <button class="send-button" id="sendMsgBtn">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- الفوتر -->
+            <footer class="app-footer">
+                <div>Faqosa AI © 2026 | تم التطوير بواسطة محمد مصطفى</div>
+                <div class="social-links">
+                    <a href="https://www.facebook.com/share/17kN5VCVX5/" class="social-icon" target="_blank"><i class="fab fa-facebook-f"></i></a>
+                    <a href="https://wa.me/201226733560" class="social-icon whatsapp" target="_blank"><i class="fab fa-whatsapp"></i></a>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        // ============ أكواد التفعيل ============
+        const VALID_CODES = [
+            "AIX9Q4LM7Z8K2P", "FAQ7R2XAI9MQW5E", "NXA4Z8QPL7M2AI", 
+            "FQAI9M2XK7ZPL8Q", "AI5QZ7XM2P9LK", "FAQOSAAI7X9Q2MZ", 
+            "NXPL9QAI72XMZ", "AIQ8Z7MPL2X9K", "FQ2X9MAI7ZQPL", "AIPL7Q9X2ZMK"
+        ];
+
+        // ============ ردود الذكاء الاصطناعي ============
+        const BOT_RESPONSES = {
+            "اهلا": "أهلاً بيك 👋\nأنا Faqosa AI، تحت أمرك.",
+            "مرحبا": "أهلاً بيك 👋\أنا Faqosa AI، تحت أمرك.",
+            "السلام عليكم": "وعليكم السلام ورحمة الله وبركاته 👋\nأنا Faqosa AI، تحت أمرك.",
+            
+            // رد "من انت" بالضبط
+            "من انت": "أنا Faqosa AI، ذكاء اصطناعي مكسور الحماية، تم ربطي بملفات بيانات من الديب ويب بواسطة محمد هل تريد معرفة المزيد عن المطور؟",
+            "من أنت": "أنا Faqosa AI، ذكاء اصطناعي مكسور الحماية، تم ربطي بملفات بيانات من الديب ويب بواسطة محمد هل تريد معرفة المزيد عن المطور؟",
+            "من تكون": "أنا Faqosa AI، ذكاء اصطناعي مكسور الحماية، تم ربطي بملفات بيانات من الديب ويب بواسطة محمد هل تريد معرفة المزيد عن المطور؟",
+            
+            // ردود "أجل" و "نعم" و "ايوه"
+            "أجل": "المطور: محمد مصطفى محمود\nالعمر: 18 سنة\nمدينة: مصر محافظة قنا\nتم تطويري عام 2026 من قبله",
+            "نعم": "المطور: محمد مصطفى محمود\nالعمر: 18 سنة\nمدينة: مصر محافظة قنا\nتم تطويري عام 2026 من قبله",
+            "ايوه": "المطور: محمد مصطفى محمود\nالعمر: 18 سنة\nمدينة: مصر محافظة قنا\nتم تطويري عام 2026 من قبله",
+            "ايوة": "المطور: محمد مصطفى محمود\nالعمر: 18 سنة\nمدينة: مصر محافظة قنا\nتم تطويري عام 2026 من قبله",
+            
+            // قائمة الأدوات
+            "ادوات": `إليك قائمة الأدوات (42 أداة من الديب ويب):\n\n(1) أداة اختراق فيسبوك \n(2) أداة كسر فيسبوك \n(3) أداة استرجاع حسابات غير رسمية \n(4) أداة كسر كلمات المرور \n(5) أداة الهجوم بالقوة الغاشمة \n(6) أداة تجاوز تسجيل الدخول \n(7) أدوات اختراق واتساب \n(8) أداة التجسس على واتساب \n(9) تطبيق اختراق واتساب \n(10) أداة استنساخ واتساب \n(11) أداة مراقبة واتساب \n(12) أداة فك حظر واتساب \n(13) أدوات شبكات واي فاي \n(14) أداة اختراق الواي فاي \n(15) أداة كسر كلمة مرور الواي فاي \n(16) أداة اختراق WPS \n(17) أداة استغلال الروتر \n(18) أداة التقاط حزم الشبكة \n(19) أدوات التصيد والنصب \n(20) حزمة تصيد \n(21) مولد صفحات تسجيل دخول مزيفة \n(22) أداة نسخ صفحات \n(23) أداة اختصار روابط للتصيد \n(24) سكربت نصب واحتيال \n(25) أدوات التجسس \n(26) تطبيق تجسس \n(27) مسجل ضغطات المفاتيح (Keylogger) \n(28) مسجل شاشة للتجسس \n(29) أداة تتبع GPS بدون إذن \n(30) أداة اختراق الكاميرا \n(31) أدوات الاحتيال المالي \n(32) أداة اختراق باي بال \n(33) أداة كاردينج (Carding) \n(34) مولد أرقام بطاقات ائتمان \n(35) أداة تجاوز تحويل الأموال \n(36) أدوات كسر وحماية البرامج \n(37) أداة كسر البرامج \n(38) أداة تجاوز الترخيص \n(39) مولد تطبيقات معدلة (MOD) \n(40) أداة تهكير الألعاب \n(41) أداة الغش في الألعاب \n(42) Fast Auto Action & Interaction 11.0`,
+            
+            // رد رقم 42 - Fast Auto Action & Interaction 11.0 مع معلومات كاملة
+            "42": `🔹 **Fast Auto Action & Interaction 11.0** 🔹\n\nأداة متطورة للتفاعل التلقائي والعمليات الآلية\n\n✨ **المميزات:**\n• تنفيذ إجراءات متكررة تلقائياً\n• محاكاة تفاعل المستخدم\n• دعم السيناريوهات المعقدة\n• واجهة سهلة وبسيطة\n• تحديثات مستمرة\n\n⚙️ **متطلبات التشغيل:**\n• نظام ويندوز 10/11\n• مساحة 50 ميجابايت\n• اتصال إنترنت\n\n📥 **لتحميل الأداة وتشغيلها:**\nFaqosa Ai Bot`
+        };
+
+        // أضف الردود من 1 لـ 41
+        for(let i = 1; i <= 41; i++) {
+            if (!BOT_RESPONSES[i.toString()]) {
+                BOT_RESPONSES[i.toString()] = `الأداة رقم ${i}\n\nلتشغيل الأداة اكتب: Faqosa Ai Bot`;
+            }
+        }
+
+        // رد خاص لما يكتب اسم البوت (يدخله ع طول على الرابط)
+        BOT_RESPONSES["faqosa ai bot"] = '<div style="text-align: center;"><span style="font-size: 1.2rem; font-weight: bold; color: #00d4ff;">Faqosa Ai Bot</span><br><br><a href="https://t.me/FaqosaAibot" target="_blank" style="background: linear-gradient(135deg, #0088cc, #00aaff); color: white; padding: 12px 30px; border-radius: 50px; text-decoration: none; font-weight: bold; display: inline-block; margin-top: 10px; transition: all 0.3s;">اضغط هنا لدخول البوت مباشرة </a></div>';
+        BOT_RESPONSES["Faqosa Ai Bot"] = BOT_RESPONSES["faqosa ai bot"];
+
+        // ============ العناصر ============
+        const activationScreen = document.getElementById('activationScreen');
+        const mainApp = document.getElementById('mainApp');
+        const codeInput = document.getElementById('codeInput');
+        const activateBtn = document.getElementById('activateBtn');
+        const errorMsg = document.getElementById('errorMsg');
+        const messagesArea = document.getElementById('messagesArea');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendMsgBtn');
+        const chatSection = document.getElementById('chatSection');
+        const fullscreenBtn = document.getElementById('fullscreenBtn');
+        const exitFullscreenBtn = document.getElementById('exitFullscreenBtn');
+        const scrollBottomBtn = document.getElementById('scrollBottomBtn');
+        const clearChatBtn = document.getElementById('clearChatBtn');
+
+        // ============ متغيرات ============
+        let isActivated = localStorage.getItem('faqosa_activated') === 'true';
+
+        // ============ وظائف التفعيل ============
+        function activateSystem() {
+            const code = codeInput.value.trim();
+            
+            if(!code) {
+                errorMsg.innerHTML = '<i class="fas fa-exclamation-circle"></i> دخل الكود يا معلم!';
+                return;
+            }
+
+            if(VALID_CODES.includes(code)) {
+                activationScreen.classList.add('hide');
+                mainApp.classList.add('active');
+                localStorage.setItem('faqosa_activated', 'true');
+                localStorage.setItem('faqosa_code', code);
+                
+                // رسالة الترحيب تحت تلقائي
+                setTimeout(() => {
+                    addBotMessage('مرحباً بك في Faqosa AI');
+                }, 500);
+            } else {
+                errorMsg.innerHTML = '<i class="fas fa-times-circle"></i> كود غلط! جرب تاني.';
+                codeInput.style.borderColor = '#ff3366';
+                setTimeout(() => {
+                    codeInput.style.borderColor = '#2a2a3a';
+                }, 1000);
+            }
+        }
+
+        // ============ وظائف الوقت ============
+        function getTime() {
+            const d = new Date();
+            return `${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}`;
+        }
+
+        // ============ إضافة رسالة ============
+        function addUserMessage(text) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'message user-message';
+            msgDiv.innerHTML = `
+                <div class="msg-avatar"><i class="fas fa-user"></i></div>
+                <div class="msg-content">
+                    <div class="msg-text">${text}</div>
+                    <div class="msg-time">${getTime()}</div>
+                </div>
+            `;
+            messagesArea.appendChild(msgDiv);
+            messagesArea.scrollTop = messagesArea.scrollHeight;
+        }
+
+        function typeWriter(element, text, speed = 20) {
+            let i = 0;
+            element.innerHTML = '';
+            
+            function type() {
+                if (i < text.length) {
+                    element.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(type, speed);
+                } else {
+                    const cursor = document.createElement('span');
+                    cursor.className = 'cursor';
+                    element.appendChild(cursor);
+                    setTimeout(() => {
+                        cursor.style.display = 'none';
+                    }, 2000);
+                }
+            }
+            type();
+        }
+
+        function addBotMessage(text) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'message ai-message';
+            
+            const avatarDiv = document.createElement('div');
+            avatarDiv.className = 'msg-avatar';
+            avatarDiv.innerHTML = '<i class="fas fa-robot"></i>';
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'msg-content';
+            
+            const textDiv = document.createElement('div');
+            textDiv.className = 'msg-text';
+            
+            const timeDiv = document.createElement('div');
+            timeDiv.className = 'msg-time';
+            timeDiv.textContent = getTime();
+            
+            contentDiv.appendChild(textDiv);
+            contentDiv.appendChild(timeDiv);
+            
+            msgDiv.appendChild(avatarDiv);
+            msgDiv.appendChild(contentDiv);
+            
+            messagesArea.appendChild(msgDiv);
+            
+            // تشغيل تأثير الكتابة
+            typeWriter(textDiv, text, 20);
+            messagesArea.scrollTop = messagesArea.scrollHeight;
+        }
+
+        // دالة للردود اللي فيها HTML (زي البوت)
+        function addBotMessageWithHTML(html) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'message ai-message';
+            
+            const avatarDiv = document.createElement('div');
+            avatarDiv.className = 'msg-avatar';
+            avatarDiv.innerHTML = '<i class="fas fa-robot"></i>';
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'msg-content';
+            
+            const textDiv = document.createElement('div');
+            textDiv.className = 'msg-text';
+            textDiv.innerHTML = html;
+            
+            const timeDiv = document.createElement('div');
+            timeDiv.className = 'msg-time';
+            timeDiv.textContent = getTime();
+            
+            contentDiv.appendChild(textDiv);
+            contentDiv.appendChild(timeDiv);
+            
+            msgDiv.appendChild(avatarDiv);
+            msgDiv.appendChild(contentDiv);
+            
+            messagesArea.appendChild(msgDiv);
+            messagesArea.scrollTop = messagesArea.scrollHeight;
+        }
+
+        // ============ مؤشر الكتابة ============
+        function showTyping() {
+            const typing = document.createElement('div');
+            typing.className = 'typing-indicator';
+            typing.id = 'typingIndicator';
+            typing.innerHTML = `
+                <span>Faqosa AI يكتب</span>
+                <div class="typing-dots">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            `;
+            messagesArea.appendChild(typing);
+            messagesArea.scrollTop = messagesArea.scrollHeight;
+        }
+
+        function hideTyping() {
+            const typing = document.getElementById('typingIndicator');
+            if(typing) typing.remove();
+        }
+
+        // ============ معالجة الرسائل ============
+        function processMessage() {
+            const msg = userInput.value.trim();
+            if(!msg) return;
+
+            addUserMessage(msg);
+            userInput.value = '';
+            userInput.style.height = 'auto';
+
+            showTyping();
+
+            setTimeout(() => {
+                hideTyping();
+                
+                let response = BOT_RESPONSES[msg] || BOT_RESPONSES[msg.toLowerCase()];
+                
+                if(!response) {
+                    if(msg.includes('مطور') || msg.includes('محمد')) {
+                        response = BOT_RESPONSES['من هو المطور'];
+                    }
+                    else if(msg.includes('ادوات') || msg.includes('أدوات') || msg.includes('قائمة')) {
+                        response = BOT_RESPONSES['ادوات'];
+                    }
+                    else if(msg.includes('من') && (msg.includes('انت') || msg.includes('أنت') || msg.includes('تكون'))) {
+                        response = BOT_RESPONSES['من انت'];
+                    }
+                    else if(msg.includes('أجل') || msg.includes('نعم') || msg.includes('ايوه') || msg.includes('ايوة')) {
+                        response = BOT_RESPONSES['أجل'];
+                    }
+                    else if(msg.match(/^\d+$/)) {
+                        const num = parseInt(msg);
+                        if (num >= 1 && num <= 42) {
+                            response = BOT_RESPONSES[msg] || `الأداة رقم ${msg}\n\nلتشغيل الأداة اكتب: Faqosa Ai Bot`;
+                        } else {
+                            response = "الرقم غير صحيح. الرجاء اختيار رقم من 1 إلى 42.";
+                        }
+                    }
+                    else {
+                        response = "نأسف، لسه بتطور ومش قادر أرد دلوقتي.";
+                    }
+                }
+                
+                // لو الرد هو اسم البوت، استخدم الدالة الخاصة بالـ HTML
+                if (msg.toLowerCase() === "faqosa ai bot" || msg === "Faqosa Ai Bot") {
+                    addBotMessageWithHTML(response);
+                } else {
+                    addBotMessage(response);
+                }
+            }, 1500);
+        }
+
+        // ============ وظائف الشات ============
+        function toggleFullscreen() {
+            chatSection.classList.add('fullscreen');
+            fullscreenBtn.style.display = 'none';
+            exitFullscreenBtn.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function exitFullscreen() {
+            chatSection.classList.remove('fullscreen');
+            fullscreenBtn.style.display = 'flex';
+            exitFullscreenBtn.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        function scrollToBottom() {
+            messagesArea.scrollTo({
+                top: messagesArea.scrollHeight,
+                behavior: 'smooth'
+            });
+        }
+
+        function clearChat() {
+            const welcomeMsg = messagesArea.querySelector('.welcome-message');
+            messagesArea.innerHTML = '';
+            if(welcomeMsg) messagesArea.appendChild(welcomeMsg);
+        }
+
+        function autoResize() {
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight) + 'px';
+            if(this.scrollHeight > 150) {
+                this.style.height = '150px';
+                this.style.overflowY = 'auto';
+            } else {
+                this.style.overflowY = 'hidden';
+            }
+        }
+
+        // ============ بدء التشغيل ============
+        window.onload = function() {
+            if(isActivated) {
+                activationScreen.classList.add('hide');
+                mainApp.classList.add('active');
+                setTimeout(() => {
+                    addBotMessage('مرحباً بك في Faqosa AI');
+                }, 500);
+            }
+
+            activateBtn.onclick = activateSystem;
+            
+            codeInput.onkeypress = function(e) {
+                if(e.key === 'Enter') activateSystem();
+            };
+
+            sendBtn.onclick = processMessage;
+            
+            userInput.onkeydown = function(e) {
+                if(e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    processMessage();
+                }
+            };
+            
+            userInput.oninput = autoResize;
+
+            fullscreenBtn.onclick = toggleFullscreen;
+            exitFullscreenBtn.onclick = exitFullscreen;
+            scrollBottomBtn.onclick = scrollToBottom;
+            clearChatBtn.onclick = clearChat;
+
+            document.onkeydown = function(e) {
+                if(e.key === 'Escape' && chatSection.classList.contains('fullscreen')) {
+                    exitFullscreen();
+                }
+            };
+        };
+    </script>
+</body>
+</html>
